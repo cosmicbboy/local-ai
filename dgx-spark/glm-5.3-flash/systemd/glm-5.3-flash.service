@@ -1,0 +1,28 @@
+[Unit]
+Description=GLM-5.3-Flash-NVFP4 (multimodal) vLLM + Ray, TP=2 across both DGX Sparks (API 0.0.0.0:8888)
+Documentation=https://github.com/cosmicbboy/local-ai/tree/main/dgx-spark/glm-5.3-flash
+# Runs from node 1 (spark-a7e9) and drives node 2 (192.168.100.11) over ssh.
+# Both services serve on :8888 and each needs ~90 GiB of every GB10, so they are
+# mutually exclusive: starting one stops the other.
+Conflicts=deepseek-v4-flash.service
+After=deepseek-v4-flash.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/nielsbantilan/glm53-flash
+Environment=HOME=/home/nielsbantilan
+# Wait for local docker, the RoCE link, and node 2 (docker + image) — up to 30 min.
+ExecStartPre=/home/nielsbantilan/glm53-wait-cluster.sh
+# Cold-stop both ranks first: a start that wedged leaves the unit `activating`, and a
+# restart then skips ExecStop (same failure mode as deepseek-v4-flash.service, 2026-09-21).
+ExecStartPre=/home/nielsbantilan/stop-glm53-flash.sh
+ExecStart=/home/nielsbantilan/serve-glm53-flash.sh
+ExecStop=/home/nielsbantilan/stop-glm53-flash.sh
+# Launcher exits 3 when the API is already healthy.
+SuccessExitStatus=3
+TimeoutStartSec=90min
+TimeoutStopSec=5min
+
+[Install]
+WantedBy=default.target

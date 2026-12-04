@@ -1,0 +1,55 @@
+diff --git a/start.sh b/start.sh
+index 7024bbd..60a298f 100755
+--- a/start.sh
++++ b/start.sh
+@@ -351,7 +351,10 @@ sync_weights() {
+     [ -d "$MODEL_PATH" ] || die "weights missing at $MODEL_PATH — run without SKIP_DOWNLOAD first"
+     log "syncing weights to worker (first run moves ~181 GiB over the p2p link) ..."
+     worker_ssh "mkdir -p '$WORKER_CACHE_DIR/hub'"
+-    rsync -a --partial --info=progress2 \
++    # Newer huggingface_hub (xet) keeps blob contents in a shared hub/blobs/ store and
++    # symlinks to it from the model dir; --copy-unsafe-links ships those as real files
++    # so the worker copy is self-contained.
++    rsync -a --partial --copy-unsafe-links --info=progress2 \
+         "$MODEL_PATH/" "${WORKER_SSH}:${WORKER_CACHE_DIR}/hub/${MODEL_CACHE_NAME}/"
+     log "worker weights in sync"
+ }
+@@ -515,6 +518,13 @@ launch_cluster() {
+         -e FLASHINFER_DISABLE_VERSION_CHECK=1
+         -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+     )
++    # Optional NCCL channel caps. A node whose kernel limits ibv_reg_mr to ~200
++    # memory regions dies in ncclCommInitRank with the default 64 channels;
++    # NCCL_MAX_NCHANNELS=8 keeps every communicator under that ceiling.
++    local v
++    for v in NCCL_MAX_NCHANNELS NCCL_MIN_NCHANNELS; do
++        if [ -n "${!v:-}" ]; then nccl_common+=(-e "$v=${!v}"); fi
++    done
+     local worker_nccl="" e
+     for e in "${nccl_common[@]}"; do
+         [ "$e" = "-e" ] && continue
+@@ -538,7 +548,7 @@ launch_cluster() {
+     fi
+ 
+     # optional extra passthrough
+-    local worker_passthru="" v val
++    local worker_passthru="" val
+     local -a head_env=()
+     for v in HF_HUB_OFFLINE; do
+         val="${!v:-}"
+@@ -566,6 +576,7 @@ launch_cluster() {
+         -e CLUSTER_WAIT_ITERS=$CLUSTER_WAIT_ITERS \
+         -e VLLM_HOST_IP='$WORKER_IP' \
+         -e RAY_OBJECT_STORE_MEMORY='$RAY_OBJECT_STORE_MEMORY' \
++        -e RAY_memory_monitor_refresh_ms=0 \
+         -e VLLM_ENGINE_READY_TIMEOUT_S='$READY_TIMEOUT' \
+         ${worker_passthru} \
+         --entrypoint bash '$IMAGE' /start.sh" >/dev/null
+@@ -596,6 +607,7 @@ launch_cluster() {
+         -e MOE_MODE="$moe_mode" -e EXTRA_ARGS="${EXTRA_ARGS:-}" \
+         -e VLLM_HOST_IP="$HEAD_IP" \
+         -e RAY_OBJECT_STORE_MEMORY="$RAY_OBJECT_STORE_MEMORY" \
++        -e RAY_memory_monitor_refresh_ms=0 \
+         -e VLLM_ENGINE_READY_TIMEOUT_S="$READY_TIMEOUT" \
+         "${head_env[@]}" \
+         --entrypoint bash "$IMAGE" /start.sh >/dev/null
