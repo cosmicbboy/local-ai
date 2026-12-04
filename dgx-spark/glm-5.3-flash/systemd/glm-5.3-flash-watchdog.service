@@ -1,0 +1,17 @@
+[Unit]
+Description=Watchdog for glm-5.3-flash.service (probe the vLLM API, cold-restart the TP=2 cluster on outage)
+Documentation=file:///home/nielsbantilan/deepseek-v4-flash-watchdog.sh
+# Same script as the DeepSeek watchdog (dgx-spark/deepseek-v4-vllm/scripts/), pointed at
+# this unit and model. It stands down while glm-5.3-flash.service is inactive, so it never
+# fights the DeepSeek service when that one is the active model.
+After=glm-5.3-flash.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/home/nielsbantilan
+Environment=UNIT=glm-5.3-flash.service
+Environment=MODEL=LibertAIDAI/GLM-5.3-Flash-NVFP4
+Environment=STATE=/home/nielsbantilan/glm-5.3-flash-watchdog-state.json
+Environment=LOCK=/home/nielsbantilan/.glm-5.3-flash-watchdog.lock
+ExecStart=/home/nielsbantilan/deepseek-v4-flash-watchdog.sh
+TimeoutStartSec=5min
