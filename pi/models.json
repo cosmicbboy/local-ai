@@ -4,19 +4,113 @@
       "baseUrl": "http://100.70.69.103:8888/v1",
       "api": "openai-completions",
       "apiKey": "EMPTY",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStrictMode": false,
+        "maxTokensField": "max_tokens"
+      },
       "models": [
         {
           "id": "deepseek-v4-flash-0731",
-          "name": "deepseek-v4-flash-0731",
+          "name": "DeepSeek V4 Flash 0731 (2x DGX Spark)",
           "reasoning": true,
-          "input": ["text"],
-          "contextWindow": 1000000,
-          "maxTokens": 384000,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 32768,
           "cost": {
             "input": 0,
             "output": 0,
             "cacheRead": 0,
             "cacheWrite": 0
+          },
+          "compat": {
+            "supportsThinkingTokenBudget": false,
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "thinking": {
+                "$var": "thinking.enabled"
+              },
+              "reasoning_effort": {
+                "$var": "thinking.effort",
+                "omitWhenOff": true
+              }
+            }
+          }
+        },
+        {
+          "id": "LibertAIDAI/GLM-5.3-Flash-NVFP4",
+          "name": "GLM 5.3 Flash NVFP4 (2x DGX Spark)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 196608,
+          "maxTokens": 32768,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "compat": {
+            "supportsThinkingTokenBudget": false,
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "reasoning_effort": {
+                "$var": "thinking.effort",
+                "omitWhenOff": true
+              }
+            }
+          }
+        },
+        {
+          "id": "Qwen/Qwen4-35B-A3B-FP8",
+          "name": "Qwen4 35B-A3B FP8 (2x DGX Spark, load-balanced)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 655360,
+          "maxTokens": 32768,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "compat": {
+            "supportsThinkingTokenBudget": false,
+            "supportsReasoningEffort": true
           }
         }
       ]
@@ -34,7 +128,9 @@
           "id": "deepseek-v4-flash-0731",
           "name": "DeepSeek V4 Flash 0731",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1000000,
           "maxTokens": 384000,
           "cost": {
@@ -48,7 +144,9 @@
           "id": "deepseek-v4-pro",
           "name": "DeepSeek V4 Pro",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1000000,
           "maxTokens": 384000,
           "cost": {
@@ -62,7 +160,9 @@
           "id": "deepseek-v4-pro-0813",
           "name": "DeepSeek V4 Pro 0813",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1000000,
           "maxTokens": 384000,
           "cost": {
@@ -76,7 +176,9 @@
           "id": "glm-5.2",
           "name": "GLM-5.2",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1000000,
           "maxTokens": 131072,
           "cost": {
@@ -90,7 +192,10 @@
           "id": "qwen3.8-max",
           "name": "Qwen3.8 Max",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1000000,
           "maxTokens": 131072,
           "cost": {

@@ -25,6 +25,8 @@ environment variable, never committed).
 | [`pi/`](pi/) | [pi](https://github.com/earendil-works/pi-coding-agent) config: DeepSeek V4 (DGX Spark) + QwenCloud token‑plan API, models and defaults |
 | [`dsh/`](dsh/) | The **DSH** (DeepSeek Harness) background web service on macOS: LaunchAgent + menu-bar app, with full run/start/stop/observe docs |
 | [`dgx-spark/deepseek-v4-vllm/`](dgx-spark/deepseek-v4-vllm/) | **DeepSeek V4 (vLLM) service** on the 2× DGX Spark cluster: currently-served `deepseek-v4-flash-0731` with DSpark spec decoding, rehydration + ops runbook, systemd unit, wrapper scripts, exact `.env.dspark` |
+| [`dgx-spark/glm-5.3-flash/`](dgx-spark/glm-5.3-flash/) | **GLM-5.3-Flash service**: vLLM + Ray TP=2 across both Sparks on `:8888` |
+| [`dgx-spark/qwen4-35b/`](dgx-spark/qwen4-35b/) | **Qwen4-35B-A3B service**: two single-Spark replicas behind an nginx load balancer on `:8888` |
 | [`dgx-spark/dual-dgx/`](dgx-spark/dual-dgx/) | **Dual DGX Spark bring-up**: fabric validation (+ the ConnectX-7 power-throttle fix), node bootstrap, shared storage, and the three cross-node serving paths (vLLM+Ray TP=2, llama.cpp RPC, SGLang) |
 
 ## The stack at a glance

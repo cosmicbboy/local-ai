@@ -1,0 +1,23 @@
+[Unit]
+Description=Qwen4-35B-A3B-FP8 replica on this DGX Spark, TP=1 (API 0.0.0.0:8890)
+Documentation=https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=dgx_spark_gb10
+# Same unit file on both nodes. On node 1 it is PartOf qwen4.service (the control unit);
+# on node 2 qwen4.service does not exist and qwen4.service on node 1 drives it over ssh.
+PartOf=qwen4.service
+Conflicts=deepseek-v4-flash.service glm-5.3-flash.service
+After=network-online.target
+StartLimitIntervalSec=3h
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/nielsbantilan/qwen4-35b
+Environment=HOME=/home/nielsbantilan
+ExecStart=/home/nielsbantilan/qwen4-35b/serve-qwen4.sh
+ExecStop=/usr/bin/docker stop -t 60 qwen4-35b
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=default.target

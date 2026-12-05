@@ -1,0 +1,16 @@
+[Unit]
+Description=Watchdog for qwen4-35b.service (probe the vLLM API, restart on a wedge)
+Documentation=file:///home/nielsbantilan/deepseek-v4-flash-watchdog.sh
+# Shared watchdog script; stands down while qwen4-35b.service is inactive.
+After=qwen4-35b.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/home/nielsbantilan
+Environment=UNIT=qwen4-35b.service
+Environment=API=http://127.0.0.1:8890
+Environment=MODEL=Qwen/Qwen4-35B-A3B-FP8
+Environment=STATE=/home/nielsbantilan/qwen4-35b-watchdog-state.json
+Environment=LOCK=/home/nielsbantilan/.qwen4-35b-watchdog.lock
+ExecStart=/home/nielsbantilan/deepseek-v4-flash-watchdog.sh
+TimeoutStartSec=5min

@@ -1,0 +1,15 @@
+[Unit]
+Description=nginx load balancer for the two Qwen4-35B-A3B replicas (API 0.0.0.0:8888)
+# Started and stopped together with qwen4.service (the control unit).
+PartOf=qwen4.service
+After=qwen4.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/docker rm -f qwen4-lb
+ExecStart=/usr/bin/docker run --rm --name qwen4-lb --network host \
+    -v /home/nielsbantilan/qwen4-35b/lb/nginx.conf:/etc/nginx/nginx.conf:ro \
+    nginx:alpine
+ExecStop=/usr/bin/docker stop -t 10 qwen4-lb
+Restart=on-failure
+RestartSec=5
