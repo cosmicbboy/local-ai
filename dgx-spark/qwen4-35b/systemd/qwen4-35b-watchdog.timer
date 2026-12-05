@@ -1,0 +1,13 @@
+[Unit]
+Description=Probe qwen4-35b every minute
+
+[Timer]
+OnBootSec=3min
+OnStartupSec=3min
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=false
+Unit=qwen4-35b-watchdog.service
+
+[Install]
+WantedBy=timers.target

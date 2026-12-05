@@ -1,0 +1,25 @@
+[Unit]
+Description=Qwen4-35B-A3B-FP8 x2 (one replica per DGX Spark) behind nginx on :8888 (control unit)
+Documentation=https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=dgx_spark_gb10
+# Start/stop THIS unit to run the whole service:
+#   - qwen4-35b.service here (node 1 replica, :8890) and qwen4-lb.service (nginx, :8888)
+#     are PartOf= this unit, so they stop/restart with it
+#   - node 2's own qwen4-35b.service is started/stopped over ssh
+# Each replica restarts independently on failure without bouncing the other node.
+#
+# DeepSeek and GLM serve on :8888 and use BOTH nodes' GPUs; only one family runs at a time.
+# Conflicts= is symmetric: starting any of them stops this unit (and so node 2's replica).
+Conflicts=deepseek-v4-flash.service glm-5.3-flash.service
+After=deepseek-v4-flash.service glm-5.3-flash.service network-online.target
+Wants=qwen4-35b.service qwen4-lb.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=WORKER_SSH=192.168.100.11
+# A missing/unreachable node 2 must not block node 1 (leading "-"); the LB skips it.
+ExecStart=-/usr/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 ${WORKER_SSH} systemctl --user start --no-block qwen4-35b.service
+ExecStop=-/usr/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 ${WORKER_SSH} systemctl --user stop qwen4-35b.service
+
+[Install]
+WantedBy=default.target

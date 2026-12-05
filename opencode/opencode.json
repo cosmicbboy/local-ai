@@ -3,7 +3,7 @@
   "model": "dgx-spark/deepseek-v4-flash-0731",
   "provider": {
     "dgx-spark": {
-      "name": "DGX Spark (local DeepSeek V4)",
+      "name": "DGX Spark (local: DeepSeek V4 / GLM-5.3 / Qwen4, one at a time on :8888)",
       "npm": "@ai-sdk/openai-compatible",
       "options": {
         "baseURL": "http://100.70.69.103:8888/v1",
@@ -11,9 +11,118 @@
       },
       "models": {
         "deepseek-v4-flash-0731": {
-          "name": "DeepSeek V4 Flash 0731",
-          "options": {
-            "reasoning": true
+          "name": "DeepSeek V4 Flash 0731 (2x DGX Spark)",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "variants": {
+            "off": {
+              "chat_template_kwargs": {
+                "thinking": false
+              }
+            },
+            "low": {
+              "chat_template_kwargs": {
+                "thinking": true,
+                "reasoning_effort": "low"
+              }
+            },
+            "high": {
+              "chat_template_kwargs": {
+                "thinking": true,
+                "reasoning_effort": "high"
+              }
+            },
+            "max": {
+              "chat_template_kwargs": {
+                "thinking": true,
+                "reasoning_effort": "max"
+              }
+            }
+          }
+        },
+        "LibertAIDAI/GLM-5.3-Flash-NVFP4": {
+          "name": "GLM 5.3 Flash NVFP4 (2x DGX Spark)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 196608,
+            "output": 32768
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "variants": {
+            "low": {
+              "chat_template_kwargs": {
+                "reasoning_effort": "low"
+              }
+            },
+            "high": {
+              "chat_template_kwargs": {
+                "reasoning_effort": "high"
+              }
+            },
+            "max": {
+              "chat_template_kwargs": {
+                "reasoning_effort": "max"
+              }
+            }
+          }
+        },
+        "Qwen/Qwen4-35B-A3B-FP8": {
+          "name": "Qwen4 35B-A3B FP8 (2x DGX Spark, load-balanced)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 655360,
+            "output": 32768
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "variants": {
+            "off": {
+              "reasoningEffort": "none"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            },
+            "xhigh": {
+              "reasoningEffort": "xhigh"
+            }
           }
         }
       }
