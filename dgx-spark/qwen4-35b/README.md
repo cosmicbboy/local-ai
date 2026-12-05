@@ -9,7 +9,7 @@ RAM), so two copies beat one TP=2 copy: no NCCL or Ray, and twice the concurrenc
 
 | | |
 |---|---|
-| Status | Working, 2026-12-04. Not enabled at boot. |
+| Status | Working, 2026-12-04. **Boot default since 2026-12-05** (replaces DeepSeek V4). |
 | Image | `vllm/vllm-openai:qwen4`, flags from the [vLLM recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=dgx_spark_gb10) for `dgx_spark_gb10` |
 | Context | 655,360 tokens (pinned; see gotchas) |
 | Single stream | 43–46 tok/s end-to-end on a 400-token reply |
@@ -33,7 +33,7 @@ RAM), so two copies beat one TP=2 copy: no NCCL or Ray, and twice the concurrenc
 | `systemd/qwen4-35b.service` | both nodes | One replica. Restarts on failure (3 tries in 3 h) without touching the other node. |
 | `systemd/qwen4.service` | node 1 | Control unit: start/stop this one. Pulls in node 1's replica and the LB, and starts node 2's replica over ssh. Conflicts with DeepSeek and GLM. |
 | `systemd/qwen4-lb.service`, `lb/nginx.conf` | node 1 | nginx:alpine on `:8888`, least-connections, SSE passthrough, 1 h timeouts, `X-Upstream` header |
-| `systemd/qwen4-35b-watchdog.{service,timer}` | node 1 | Shared API watchdog for node 1's replica (installed, not enabled) |
+| `systemd/qwen4-35b-watchdog.{service,timer}` | node 1 | Shared API watchdog for node 1's replica (timer enabled) |
 | `scripts/smoke-qwen4.py` | `~/qwen4-35b/` | Text, reasoning, image, tool call, decode speed, and concurrency across both replicas |
 
 ## Install
@@ -53,9 +53,24 @@ RAM), so two copies beat one TP=2 copy: no NCCL or Ray, and twice the concurrenc
 4. **Start**, on node 1: `systemctl --user start qwen4.service`. Starting it stops DeepSeek or GLM.
 5. **Check**: `python3 ~/qwen4-35b/smoke-qwen4.py` (add `--concurrency 32` to load both GPUs).
 
-Stop with `systemctl --user stop qwen4.service`. To make it the boot default instead of DeepSeek:
-`systemctl --user disable deepseek-v4-flash.service && systemctl --user enable qwen4.service`
-on node 1, and `systemctl --user enable qwen4-35b-watchdog.timer` for the watchdog.
+Stop with `systemctl --user stop qwen4.service`.
+
+## Boot default
+
+Qwen4 is the service that starts on boot (since 2026-12-05). Both nodes need `Linger=yes`.
+
+```bash
+# node 1
+systemctl --user disable deepseek-v4-flash.service deepseek-v4-flash-watchdog.timer
+systemctl --user enable qwen4.service qwen4-35b-watchdog.timer
+# node 2: start its replica on its own boot too, so it comes up even if node 1's
+# boot-time ssh runs before node 2 is reachable
+systemctl --user enable qwen4-35b.service
+```
+
+Starting DeepSeek or GLM by hand still works: it stops Qwen4 on both nodes until the next reboot.
+To go back to DeepSeek at boot, reverse the node 1 lines and run
+`systemctl --user disable qwen4-35b.service` on node 2.
 
 ## Gotchas
 

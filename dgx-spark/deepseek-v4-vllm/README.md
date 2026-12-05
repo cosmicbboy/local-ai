@@ -19,7 +19,7 @@ healthy, `active (exited)`, both ranks up).
 | Runtime | Docker compose project `deepseek-v4-flash` (head + worker containers) |
 | Image | `ghcr.io/anemll/dspark-vllm-gx10:0.1.1` (vLLM 0.25.2.dev0, torch/CUDA 2.11.0+cu130 / 13.0) |
 | Recipe | [`MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark`](https://github.com/MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark) @ branch `0731-ablit`, commit `0107cef1835a56d1a2bcdabf7d9e1a085b70338b` (2026-08-29, the last text-only 0731 lane) |
-| Supervisor | systemd **user** unit `deepseek-v4-flash.service` on node 1 (enabled, starts on boot) |
+| Supervisor | systemd **user** unit `deepseek-v4-flash.service` on node 1 (disabled at boot since 2026-12-05; Qwen4 is the boot default, see [`../qwen4-35b/`](../qwen4-35b/)) |
 | Checkpoint rev | `9e165c30e2704aec5d9d593cce3eebd58bbef1cb` |
 
 ---
@@ -362,8 +362,8 @@ cat ~/deepseek-v4-flash-watchdog-state.json      # phase, failures, restart hist
 systemctl --user start   deepseek-v4-flash      # no-op (exit 3 → success) if already serving
 systemctl --user stop    deepseek-v4-flash      # stops head + worker containers
 systemctl --user restart deepseek-v4-flash      # full cold restart, ~6–10 min API downtime
-systemctl --user enable  deepseek-v4-flash      # start on boot (current state)
-systemctl --user disable deepseek-v4-flash      # don't start on boot
+systemctl --user enable  deepseek-v4-flash      # start on boot
+systemctl --user disable deepseek-v4-flash      # don't start on boot (current state, since 2026-12-05)
 ```
 
 **Without systemd:** `~/serve-dspark-ds4.sh` / `dspark-ds4-0731/stop-deepseek-v4-flash-dspark.sh`.
